@@ -2,9 +2,7 @@ from django.contrib.auth import get_user_model
 
 from apps.users.templates.users.constants import NOTIFICATION_TEMPLATE
 from sender.celery import app
-
-from apps.users.models import User
-from servecis.send import EmailSender, TelegramSender, SMSAeroSender
+from servecis.send import EmailSender, SMSAeroSender, TelegramSender
 
 
 def render_notification_text(user, body: str):
@@ -13,10 +11,13 @@ def render_notification_text(user, body: str):
         body=body,
     )
 
+
 User = get_user_model()
+
 email_sender = EmailSender()
 tg_sender = TelegramSender()
 sms_sender = SMSAeroSender()
+
 
 @app.task(bind=True)
 def send_email_notification(user_id, subject, body):
@@ -31,8 +32,9 @@ def send_email_notification(user_id, subject, body):
         email_sender.send(user.email, subject, message)
         return True
 
-    except Exception as e:
+    except Exception:
         return send_sms_notification.delay(user_id, subject, body)
+
 
 @app.task(bind=True, max_retries=3)
 def send_sms_notification(user_id, subject, body):
@@ -46,8 +48,9 @@ def send_sms_notification(user_id, subject, body):
         sms_sender.send(user.phone, subject, message)
         return True
 
-    except Exception as e:
+    except Exception:
         return send_telegram_notification.delay(user_id, subject, body)
+
 
 @app.task(bind=True)
 def send_telegram_notification(self, user_id, subject, body):
@@ -59,7 +62,6 @@ def send_telegram_notification(self, user_id, subject, body):
             countdown=30,
         )
 
-
     message = render_notification_text(user, body)
 
     try:
@@ -67,8 +69,4 @@ def send_telegram_notification(self, user_id, subject, body):
         return True
 
     except Exception:
-        raise self.retry(
-            max_retries=2,
-            countdown=30
-        )
-
+        raise self.retry(max_retries=2, countdown=30)

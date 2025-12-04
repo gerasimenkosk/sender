@@ -1,8 +1,7 @@
-from typing import Any, Dict
+from typing import Any
 
-from django.core.mail import send_mail
 import requests
-
+from django.core.mail import send_mail
 
 from sender import settings
 
@@ -28,11 +27,13 @@ class TelegramSender(SenderBase):
 class SMSAeroSender(SenderBase):
     BASE_URL = settings.SMSAERO_BASE_URL
 
-    def send(self, to: str, subject: str | None, message: str) -> Dict[str, Any]:
+    def send(
+        self, to: str, subject: str | None, message: str
+    ) -> dict[str, Any]:  # noqa: E501
         payload = {
             "number": to,
             "sign": settings.SMSAERO_SIGN,
-            "text": message
+            "text": message,
         }
 
         auth = (settings.SMSAERO_EMAIL, settings.SMSAERO_API_KEY)
