@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "pythonproject1"
+version = "0.1.0"
+description = ""
+authors = ["gerasimenko_sk <gerasimenko_sk@smart-transport.ru>"]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+Django = "^5.2.9"
+djangorestframework = "^3.16.1"
+celery = "^5.6.0"
+django-celery-results = "^2.6.0"
+redis = "^7.1.0"
+psycopg2-binary = "^2.9.11"
+flower = "^2.0.1"
+boto3 = "^1.42.1"
+minio = "^7.2.20"
+gunicorn = "^23.0.0"
+django-environ = "^0.12.0"
+requests = "^2.32.5"
+django-celery-beat = "^2.8.1"
+
+[tool.poetry.dev-dependencies]
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
