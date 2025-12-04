@@ -36,7 +36,7 @@ def send_email_notification(user_id, subject, body):
         return send_sms_notification.delay(user_id, subject, body)
 
 
-@app.task(bind=True, max_retries=3)
+@app.task(bind=True)
 def send_sms_notification(user_id, subject, body):
     user = User.objects.get(id=user_id)
     if not user.phone:
